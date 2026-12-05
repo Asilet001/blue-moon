@@ -1,0 +1,56 @@
+/* 页面转场（配合 rhine-fx.js）。颜色取自原片：海军蓝 #071c3c、纯黑、浅蓝 #6ecff6、深靛 #1e2178 */
+@property --fx-h{syntax:'<length>';inherits:true;initial-value:0px}
+#rh-fx{position:fixed;inset:0;z-index:8500;pointer-events:none;overflow:hidden;visibility:hidden}
+#rh-fx.on{visibility:visible;pointer-events:auto}
+#rh-fx > div{position:absolute;inset:0;display:none}
+#rh-fx.slash .fx-slash,#rh-fx.circ .fx-circ{display:block}
+#rh-fx[data-dir="back"] .fx-slash{transform:scaleX(-1)}
+#rh-fx[data-dir="back"] .fx-slash .fx-word{transform:scaleX(-1) skewX(-8deg)}
+.fx-word{position:absolute;left:50%;top:50%;translate:-50% -50%;font-family:'P3R Rodin',Urbanist,Arial,sans-serif;font-weight:900;font-style:italic;
+  font-size:min(9vw,120px);letter-spacing:-.02em;white-space:nowrap;color:#fff;transform:skewX(-8deg);opacity:0;z-index:3}
+
+/* ---- 斜滑屏：60° 斜边的海军蓝前缘 + 黑色主体，从左往右盖满 ---- */
+.fx-cover{position:absolute;top:0;bottom:0;left:-40%;width:180%;background:#000;transform:skewX(-30deg) translateX(-125%)}
+.fx-cover:after{content:'';position:absolute;top:0;bottom:0;right:-7vw;width:7vw;background:#071c3c}
+#rh-fx.s-cover .fx-cover{animation:fx-cover .3s cubic-bezier(.55,0,.6,1) forwards}
+@keyframes fx-cover{to{transform:skewX(-30deg) translateX(0)}}
+/* 揭开：四条斜条交错退出 */
+.fx-slats{position:absolute;inset:0;display:none}
+.fx-slats i{position:absolute;left:-40%;width:180%;height:26%;background:#000;transform:skewY(-8deg) translateX(0)}
+.fx-slats i:after{content:'';position:absolute;top:0;bottom:0;left:-6vw;width:6vw;background:#071c3c}
+.fx-slats i:nth-child(1){top:-6%}.fx-slats i:nth-child(2){top:18%}.fx-slats i:nth-child(3){top:42%}.fx-slats i:nth-child(4){top:66%;height:44%}
+#rh-fx.s-reveal .fx-cover{display:none}
+#rh-fx.s-reveal .fx-slats{display:block}
+#rh-fx.s-reveal .fx-slats i{animation:fx-slat .3s cubic-bezier(.5,0,.75,0) forwards}
+.fx-slats i:nth-child(2){animation-delay:.05s!important}.fx-slats i:nth-child(3){animation-delay:.1s!important}.fx-slats i:nth-child(4){animation-delay:.15s!important}
+@keyframes fx-slat{to{transform:skewY(-8deg) translateX(130%)}}
+#rh-fx.s-reveal{pointer-events:none}
+
+/* ---- 蓝色圆圈 ---- */
+.fx-circ .c1,.fx-circ .c2{position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;border-radius:50%;scale:0}
+.fx-circ .c1{background:#6ecff6}
+.fx-circ .c2{background:#1e2178}
+#rh-fx.c-cover .c1{animation:fx-grow .25s cubic-bezier(.55,0,.8,.3) forwards}
+#rh-fx.c-cover .c2{animation:fx-grow .25s .18s cubic-bezier(.55,0,.8,.3) forwards}
+@keyframes fx-grow{to{scale:1}}
+.fx-circ .ring{position:absolute;left:50%;top:50%;width:30vmin;height:30vmin;margin:-15vmin 0 0 -15vmin;border-radius:50%;border:2px solid #6ecff6;opacity:0;z-index:2}
+.fx-circ .ring.r2{border-width:5px;box-shadow:0 0 0 8px rgba(110,207,246,.18)}
+#rh-fx.c-wait .ring{animation:fx-ring .5s cubic-bezier(.22,1,.36,1) forwards}
+#rh-fx.c-wait .ring.r2{animation-delay:.1s}
+@keyframes fx-ring{0%{opacity:0;scale:.2}30%{opacity:1}100%{opacity:0;scale:2.6}}
+#rh-fx.c-wait .fx-word{animation:fx-word .45s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes fx-word{from{opacity:0;translate:-30% -50%}to{opacity:1;translate:-50% -50%}}
+/* 揭开：深靛底中心开洞，洞边一圈浅蓝粗环随之扩大 */
+.fx-circ .hole,.fx-circ .edge{display:none}
+#rh-fx.c-reveal{pointer-events:none;animation:fx-open .45s cubic-bezier(.6,0,.3,1) forwards}
+@keyframes fx-open{from{--fx-h:0px}to{--fx-h:90vmax}}
+#rh-fx.c-reveal .c1,#rh-fx.c-reveal .c2,#rh-fx.c-reveal .ring{display:none}
+#rh-fx.c-reveal .hole{display:block;position:absolute;inset:0;background:#1e2178;
+  -webkit-mask:radial-gradient(circle at 50% 50%,transparent var(--fx-h),#000 calc(var(--fx-h) + 1px));
+  mask:radial-gradient(circle at 50% 50%,transparent var(--fx-h),#000 calc(var(--fx-h) + 1px))}
+#rh-fx.c-reveal .edge{display:block;position:absolute;left:50%;top:50%;width:calc(var(--fx-h) * 2);height:calc(var(--fx-h) * 2);
+  translate:-50% -50%;border-radius:50%;box-sizing:content-box;border:3.2vmin solid #6ecff6;z-index:2}
+#rh-fx.c-reveal .fx-word{opacity:1;animation:fx-word-out .3s ease-in forwards}
+@keyframes fx-word-out{to{opacity:0;scale:1.3}}
+
+body.reduced #rh-fx{display:none}

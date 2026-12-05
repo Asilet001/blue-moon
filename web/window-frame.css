@@ -1,0 +1,15 @@
+/* 自定义窗口条：系统标题栏隐藏后，顶端 28px 留给拖动区和窗口按钮 */
+html.frameless body{padding-top:28px}
+html.frameless.is-full body{padding-top:0}
+html.frameless #winbar{position:fixed;top:0;left:0;right:0;height:28px;z-index:10000;display:flex;align-items:stretch;justify-content:flex-end;
+  -webkit-app-region:drag;user-select:none;-webkit-user-select:none}
+html.frameless.is-full #winbar{display:none}
+html.frameless #winbar button{width:44px;height:28px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  color:#0b0b2a;background:none;border:0;padding:0;cursor:pointer;-webkit-app-region:no-drag;transition:background .12s,color .12s}
+html.frameless #winbar button:hover{background:#1300c0;color:#fff}
+html.frameless #winbar button:active{filter:none;background:#03f6f3;color:#0b0b2a}
+html.frameless #winbar #win-close:hover{background:#e60018;color:#fff}
+html.frameless #winbar svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:square;pointer-events:none}
+html.frameless #winbar #win-max .i-restore{display:none}
+html.frameless.is-max #winbar #win-max .i-max{display:none}
+html.frameless.is-max #winbar #win-max .i-restore{display:block}

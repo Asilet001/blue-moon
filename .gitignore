@@ -1,0 +1,25 @@
+# 依赖与构建产物
+node_modules/
+runtime/
+dist/
+out/
+*.exe
+
+# 备份与临时文件
+*.bak
+*.bak-*
+*.log
+.DS_Store
+Thumbs.db
+
+# 本机数据与密钥
+.env
+*.p8
+web/apple-music.config.local.js
+
+# 第三方版权素材：不要上传
+web/art/*
+!web/art/urbanist.ttf
+!web/art/Urbanist-OFL.txt
+web/fonts/
+web/catalog.json

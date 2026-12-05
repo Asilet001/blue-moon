@@ -1,0 +1,161 @@
+/* BLUEM：平台切换按钮 + 设置页账号面板（配色沿用首页的深蓝 / 浅蓝） */
+#platform-switch{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#platform-switch button{border:0;padding:5px 12px;font:inherit;font-size:13px;color:#cfe9ff;background:rgba(3,66,185,.55);
+  transform:skewX(-8deg);box-shadow:3px 3px #0a2a6b;cursor:pointer;transition:background .15s,color .15s}
+#platform-switch button.on{background:#40b8de;color:#04235f;box-shadow:3px 3px #0342b9}
+#platform-switch button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#home:not([data-search="results"]) #platform-switch{display:none}
+
+.accounts{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.accounts .acct{display:flex;align-items:center;gap:10px;padding:8px 10px;background:rgba(3,66,185,.18);border-left:3px solid #40b8de}
+.accounts .acct img,.accounts .acct i{width:32px;height:32px;flex:none;border-radius:50%;object-fit:cover;background:#0342b9;
+  color:#fff;font-style:normal;display:grid;place-items:center;font-weight:700}
+.accounts .acct span{flex:1;min-width:0;display:flex;flex-direction:column}
+.accounts .acct span small{opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.accounts .acct em{font-style:normal;font-size:11px;padding:0 5px;margin-left:4px;background:#40b8de;color:#04235f}
+.accounts .acct button,.accounts .acct-cfg button{border:0;padding:5px 12px;font:inherit;font-size:13px;color:#fff;background:#0342b9;cursor:pointer}
+.accounts .acct button+button{margin-left:4px}
+.accounts .acct button:disabled{opacity:.5;cursor:wait}
+.accounts .acct-cfg{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 4px 13px}
+.accounts .acct-cfg input{flex:1;min-width:160px;padding:5px 8px;font:inherit;font-size:13px;border:1px solid #40b8de;background:transparent;color:inherit}
+.accounts .acct-cfg small{width:100%;opacity:.65;word-break:break-all}
+#acct-qr{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px}
+#acct-qr img{width:180px;height:180px;background:#fff;padding:8px;box-sizing:content-box}
+
+/* 首页右上角的「登录 Apple Music」按钮已整合进设置页的账号面板 */
+#am-login{display:none!important}
+.accounts .acct i.am-icon{background:#e60018}
+.accounts .acct i.am-icon::before{content:"♫"}
+
+/* "我的"页横屏左栏：专辑封面放左侧、人物剪影靠右，分层不再互相压住 */
+body.rh-wide #rh-profile-side .menu-albums{left:4%;right:auto;top:30%;width:32%;height:auto;max-height:40%;z-index:2}
+body.rh-wide #rh-profile-side .menu-character{right:0;left:auto;bottom:0;height:88%;width:auto;max-width:62%;object-fit:contain;object-position:right bottom;z-index:3;pointer-events:none}
+body.rh-wide #rh-profile-side .menu-wedge{z-index:1}
+
+/* 检索页专辑卡：长标题最多两行，不再挤到旁边的卡片上 */
+#rh-sp-albums>.rh-album-card{width:100%;max-width:100%;contain:inline-size}
+.rh-album-card>span,.rh-album-card strong{max-width:100%}
+.rh-album-card strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;word-break:break-word}
+.rh-album-card small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rh-s-album{cursor:pointer;text-decoration:underline dotted}
+
+/* 专辑页 */
+.album-hero{display:flex;gap:22px;align-items:flex-end;padding:8px 4px 22px}
+.album-hero img{width:min(200px,34vw);aspect-ratio:1;object-fit:cover;flex:none;box-shadow:8px 8px #3457f3}
+.album-meta{min-width:0;display:flex;flex-direction:column;gap:4px}
+.album-meta small{font-size:11px;font-weight:700;letter-spacing:.08em;color:#40b8de}
+.album-meta h2{margin:0;font-size:clamp(20px,2.4vw,32px);line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.album-meta p{margin:0;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.album-meta .album-count{font-size:13px}
+.album-meta .primary{align-self:flex-start;margin-top:8px}
+
+/* 精选卡曲名标签（横屏）：重写成单层，不再裁切文字。
+   之前的 overflow:hidden + 省略号在倾斜后会切掉末尾字母，底色和浅蓝硬阴影错开，看起来像两层重叠。 */
+body.rh-wide #home .recommend:not(.recommend-main)>span{
+  position:absolute!important;left:10px!important;right:auto!important;bottom:12px!important;z-index:3!important;
+  display:block!important;width:max-content!important;max-width:calc(100% - 28px)!important;box-sizing:border-box!important;
+  white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-word;
+  line-height:1.25!important;padding:3px 10px!important;
+  background:var(--blue)!important;box-shadow:4px 4px 0 #40b8de!important;text-shadow:none!important;
+  transform:rotate(-3deg)!important;transform-origin:left bottom}
+
+/* 横屏精选：三列一行，第二、三张卡各占一列（修复 Color Your Night 高度为 0 与标签重叠） */
+body.rh-wide #home .recommend-carousel{grid-template-rows:minmax(0,1fr)!important;grid-auto-rows:minmax(0,1fr);grid-auto-flow:column}
+body.rh-wide #home .recommend-carousel>.recommend{grid-row:1!important;height:100%}
+body.rh-wide #home .recommend-carousel>.recommend-main{grid-column:1!important}
+body.rh-wide #home .recommend-carousel>.recommend:not(.recommend-main){grid-column:auto!important}
+
+/* 播放器屏幕：子元素必须横向撑满（.rh-now 为 size 容器，不撑满会被压成 0 宽） */
+#rh-screen{align-items:stretch!important}
+#rh-screen>.rh-status{align-self:flex-start}
+#rh-screen>.rh-now,#rh-screen>.rh-s-bar,#rh-screen>.rh-s-time{align-self:stretch;width:auto;min-width:0}
+
+/* 横屏歌词：当前句放大以左侧为基准，并给左右留出余量，避免开头被裁切 */
+body.rh-wide #rh-lyric-slot #lyrics{padding:0 12px 0 6px;box-sizing:border-box;overflow-x:hidden}
+body.rh-wide #rh-lyric-slot #lyrics p{transform-origin:left center;overflow-wrap:anywhere}
+body.rh-wide #rh-lyric-slot #lyrics p.active{transform:scale(1.04);font-weight:900}
+
+/* 音质选择与导入 */
+.accounts .acct-q{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:2px 10px 6px 13px}
+.accounts .acct-q select{font:inherit;font-size:13px;padding:4px 8px;border:1px solid #40b8de;background:transparent;color:inherit}
+.accounts .acct-q select option{color:#04235f}
+.accounts .acct-q .acct-q-tip{width:100%;opacity:.6;font-size:11px}
+.imp{display:flex;flex-direction:column;gap:8px}
+.imp strong{margin-top:6px}
+.imp-row{display:flex;align-items:center;gap:10px;padding:8px 10px;background:rgba(3,66,185,.18);border-left:3px solid #40b8de}
+.imp-row.imp-liked{border-left-color:#e60018}
+.imp-row span{flex:1;min-width:0;display:flex;flex-direction:column}
+.imp-row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imp-row small{opacity:.7}
+.imp-row button,.imp-link button{border:0;padding:5px 12px;font:inherit;font-size:13px;color:#fff;background:#0342b9;cursor:pointer;flex:none}
+.imp-row button:disabled,.imp-link button:disabled{opacity:.55;cursor:default}
+.imp-link{display:flex;gap:6px}
+.imp-link input{flex:1;min-width:0;padding:5px 8px;font:inherit;font-size:13px;border:1px solid #40b8de;background:transparent;color:inherit}
+
+/* 横屏首页：每日推荐说明标签不再被挤成窄条 */
+body.rh-wide #home .rec-caption{width:auto;max-width:none}
+body.rh-wide #home .rec-caption small{display:inline-block;width:max-content;max-width:none;white-space:nowrap}
+
+/* 分页按钮改成「← 返回」同款（.rh-slab 风格）：蓝底白字斜切 + 硬投影 */
+.list-tools.pager button{border:0;background:var(--blue,#0342b9);color:#fff;font-weight:800;font-size:13px;padding:6px 18px;transform:skewX(-10deg);box-shadow:5px 5px #1647e8;transition:transform .15s,box-shadow .15s,background .15s}
+.list-tools.pager button>span{display:inline-block;transform:skewX(10deg)}
+.list-tools.pager button:hover:not(:disabled){transform:skewX(-10deg) translate(-2px,-2px);box-shadow:7px 7px #1647e8}
+.list-tools.pager button:active:not(:disabled){transform:skewX(-10deg) translate(3px,3px);box-shadow:2px 2px #1647e8}
+.list-tools.pager button:disabled{opacity:.45;pointer-events:none}
+.list-tools.pager span{font-weight:800}
+
+/* 滚动条整体统一：深蓝滑块 + 浅蓝轨道，直角贴合 UI */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:rgba(16,19,135,.12)}
+::-webkit-scrollbar-thumb{background:#0342b9;border:2px solid rgba(0,0,0,0);background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#1647e8}
+::-webkit-scrollbar-corner{background:transparent}
+
+/* ========== 标题页：P3R 风格 ==========
+   左侧三层超粗大字：空心描边打底，实心白色按行从左往右刷入、停留、再从右往左退回，循环。
+   底部两个按钮去掉，改成点击任意位置（或按任意键）进入。 */
+body #splash{cursor:pointer}
+body #splash .brand-outline{-webkit-text-stroke:1.6px #fff}
+body #splash.active .brand-solid{animation:none!important}
+body #splash .brand-solid span{display:block;clip-path:polygon(-12% 0,-12% 0,-20% 100%,-12% 100%);animation:p3r-ink 5.2s cubic-bezier(.65,0,.35,1) 2s infinite both}
+body #splash .brand-solid span:nth-child(2){animation-delay:2.14s}
+body #splash .brand-solid span:nth-child(3){animation-delay:2.28s}
+@keyframes p3r-ink{
+  0%,8%{clip-path:polygon(-12% 0,-12% 0,-20% 100%,-12% 100%)}
+  34%,56%{clip-path:polygon(-12% 0,118% 0,110% 100%,-12% 100%)}
+  82%,100%{clip-path:polygon(-12% 0,-12% 0,-20% 100%,-12% 100%)}
+}
+body.reduced #splash .brand-solid span{animation:none!important;clip-path:none!important}
+/* 大字上方的小标签（对应参考图里的游戏名一行） */
+body #splash .brand-tag{position:absolute;left:var(--brand-pad,4.5%);bottom:100%;margin-bottom:.2em;font-size:.17em;font-weight:800;letter-spacing:.02em;line-height:1;color:#fff;white-space:nowrap;z-index:2;text-shadow:2px 2px 0 #1647e8}
+/* 第一行末尾的小橙色音符 */
+body #splash .brand-spark{position:absolute;left:calc(var(--brand-pad,4.5%) + var(--spark-x,3.1em) + .08em);top:.1em;width:.42em;height:.42em;font-size:1em;color:#ff6a13;z-index:2;transform:rotate(-12deg);filter:drop-shadow(.035em .035em 0 #1647e8)}
+body #splash .brand-spark svg{display:block;width:100%;height:100%}
+body.rh-wide #splash .brand-shutter{width:4%}
+/* 底部按钮：只留一个低调的「导入音乐」文字入口 */
+body #splash .splash-actions{position:absolute!important;top:auto!important;bottom:6%!important;left:auto!important;right:4.5%!important;width:auto!important;height:auto!important;display:block!important}
+body #splash .splash-actions #enter{display:none!important}
+body #splash .splash-actions #first-import{position:static!important;width:auto!important;height:auto!important;min-width:0!important;background:none!important;box-shadow:none!important;animation:none!important;transform:none!important;color:#fff!important;font-weight:800;font-size:clamp(12px,1.7vh,16px);letter-spacing:2px;padding:6px 8px;opacity:.92;text-shadow:2px 2px 0 #1647e8}
+body #splash .splash-actions #first-import span{display:inline-flex!important;align-items:center;gap:6px;font-size:inherit!important;opacity:1!important}
+body #splash .splash-actions #first-import svg{width:15px!important;height:15px!important}
+/* 左下角标识（对应参考图左下角的公司标） */
+body #splash .splash-caption{position:absolute!important;top:auto!important;bottom:6%!important;left:4.5%!important;right:auto!important;width:auto!important;text-align:left!important;color:#fff!important;display:flex;flex-direction:column;gap:3px}
+body #splash .splash-caption b{font-size:clamp(20px,3.2vh,34px);font-weight:900;letter-spacing:.08em;line-height:1;text-shadow:3px 3px 0 #1647e8}
+body #splash .splash-caption span{font-size:clamp(11px,1.4vh,14px);letter-spacing:3px;opacity:.92}
+
+/* 宽屏标题页：按参考图比例放大（大字约占窗口高度 17%），文字紧贴左侧色块 */
+body.rh-wide #splash .brand{font-size:min(17vh,9.6vw)!important;top:16vh!important;padding-left:4.4%!important}
+body.rh-wide #splash .brand-solid{left:4.4%!important}
+body.rh-wide #splash .brand-shutter{top:16vh!important;width:4%!important;height:calc(min(17vh,9.6vw)*2.49)!important;max-height:none!important}
+
+/* 点击歌词跳到对应时间：悬停时提示可点击 */
+#lyrics p[data-lyric]{cursor:pointer;transition:opacity .15s,color .15s}
+#lyrics p[data-lyric]:hover{opacity:.9}
+#lyrics p[data-lyric]:active{opacity:1}
+body.rh-wide #rh-lyric-slot #lyrics p[data-lyric]:hover{opacity:1;color:var(--blue)}
+
+/* 外语歌词的中文翻译：跟在原文下面一行 */
+#lyrics p .lyric-tr,#lyric-line .lyric-tr{display:block;margin-top:3px;font-size:.6em;font-weight:700;line-height:1.35;opacity:.85;letter-spacing:0}
+#lyrics p.active .lyric-tr{opacity:1}
+body.rh-wide #rh-lyric-slot #lyrics p .lyric-tr{font-size:.56em;color:#101387}
+body.rh-wide #rh-lyric-slot #lyrics p.active .lyric-tr{color:var(--red)}

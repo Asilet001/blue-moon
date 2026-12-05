@@ -1,0 +1,13 @@
+[
+  {
+    "id": "example-1",
+    "title": "示例曲目",
+    "artist": "示例歌手",
+    "album": "示例专辑",
+    "cover": "art/your-cover.jpg",
+    "uri": "",
+    "duration": 30000,
+    "preview": true,
+    "store": "https://music.apple.com/"
+  }
+]

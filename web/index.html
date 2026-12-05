@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08dfea">
+  <title>BLUEM · 蓝音</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="rhine-layout.css">
+  <link rel="stylesheet" href="rhine-idle.css">
+  <link rel="stylesheet" href="rhine-fx.css">
+  <link rel="stylesheet" href="platforms-ui.css">
+  <link rel="stylesheet" href="window-frame.css">
+  <link rel="stylesheet" href="cjk-font.css">
+</head>
+<body data-scene="splash" class="booting">
+<svg class="svg-defs" xmlns="http://www.w3.org/2000/svg"><defs>
+  <symbol id="i-play" viewBox="0 0 32 32"><path d="M9 4L27 16 9 28Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 32 32"><path d="M8 4H13V28H8ZM21 4H26V28H21Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-next" viewBox="0 0 32 32"><path d="M7 6L23 16 7 26Z" fill="currentColor" stroke="none"/><path d="M25 5V27"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 32 32"><path d="M25 6L9 16 25 26Z" fill="currentColor" stroke="none"/><path d="M7 5V27"/></symbol>
+  <symbol id="i-list" viewBox="0 0 32 32"><path d="M6 7H26M6 14H26M6 21H20M6 28H19M25 20V29L30 26"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 32 32"><path d="M10 7H21A9 9 0 0 1 21 25H8M10 2L5 7 10 12M10 20L5 25 10 30"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 32 32"><path d="M4 7H8C15 7 16 25 24 25H28M4 25H8C15 25 16 7 24 7H28M24 2L29 7 24 12M24 20L29 25 24 30"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 32 32"><path d="M16 28S2 20 2 10C2 1 13 1 16 9C19 1 30 1 30 10C30 20 16 28 16 28Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 32 32"><circle cx="13" cy="13" r="10"/><path d="M21 21L29 29"/></symbol>
+  <symbol id="i-back" viewBox="0 0 32 32"><path d="M21 5L9 16 21 27"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 32 32"><path d="M16 4V28M4 16H28"/></symbol>
+  <symbol id="i-note" viewBox="0 0 32 32"><path d="M12 23V6L27 3V21M12 11L27 8"/><ellipse cx="7" cy="24" rx="5" ry="3" fill="currentColor"/><ellipse cx="22" cy="22" rx="5" ry="3" fill="currentColor"/></symbol>
+  <symbol id="i-book" viewBox="0 0 32 32"><path d="M8 2L26 6 21 30 3 25Z" fill="currentColor" stroke="none"/><path d="M7 25L23 29" stroke="#1400c7"/></symbol>
+  <symbol id="i-more" viewBox="0 0 32 32"><circle cx="16" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="16" r="2" fill="currentColor"/><circle cx="16" cy="26" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-lyrics" viewBox="0 0 32 32"><path d="M26 21A12 12 0 1 0 7 25L3 29H16M10 9H23M10 15H23M10 21H17"/></symbol>
+</defs></svg>
+<main id="app">
+  <img id="ambient" src="art/bubbles-poster.jpg" alt="" aria-hidden="true">
+  <div id="island" aria-hidden="true"><svg viewBox="0 0 140 44" preserveAspectRatio="none"><rect x="2" y="2" width="136" height="40" rx="20" pathLength="100"/></svg></div>
+  <section id="splash" class="scene active" aria-label="启动页">
+    <div class="moon"></div>
+    <div class="brand"><div class="brand-tag">BLUEM · 蓝音</div><div class="brand-outline" aria-hidden="true"><span>PRESS</span><span>ANY</span><span>BUTTON</span></div><div class="brand-solid"><span>PRESS</span><span>ANY</span><span>BUTTON</span></div><i class="brand-spark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18.2a3.2 3.2 0 1 1-2.2-3V4.6L20.5 2v12.4a3.2 3.2 0 1 1-2.2-3V7.4L9 9.1z" fill="currentColor"/></svg></i></div>
+    <div class="brand-shutter" aria-hidden="true"></div>
+    <div class="splash-actions"><button id="enter"><span>开始聆听 <svg><use href="#i-play"/></svg></span></button><button id="first-import"><span><svg><use href="#i-plus"/></svg>导入音乐</span></button></div>
+    <div class="splash-caption"><b>BLUEM</b><span>蓝音 · 聆听「清澈」的音乐</span></div>
+  </section>
+  <section id="home" class="scene" aria-label="首页" data-search="browse">
+    <div id="search-ribbon" aria-hidden="true"></div>
+    <div id="search-hints"><b>猜你想搜：</b><button data-query="女神异闻录">女神异闻录</button><button data-query="Persona 3">Persona 3 Reload</button><button data-query="Persona 4">Persona 4</button><button data-query="Persona 5">Persona 5</button><button data-query="Lotus Juice">Lotus Juice</button></div>
+    <div class="searchbar"><div><input id="search" type="search" placeholder="What song do you want to listen to today?" aria-label="搜索歌曲、歌手或专辑" autocomplete="off"></div><button id="search-button" aria-label="搜索"><svg><use href="#i-search"/></svg></button></div>
+    <div id="home-scroll">
+      <div id="recommendations">
+        <div class="recommend-carousel">
+          <button class="recommend recommend-main" data-feature="memories"><div class="rec-message">感觉<br>越来越困了……<br>要闭上眼睛吗？<strong>キミの記憶 ▷</strong></div><img src="art/memories-hd.webp" alt="キミの記憶专辑封面"><small>ENDLESS MUSIC / MUSIC YOU LIKE</small></button>
+          <button class="recommend" data-feature="fullmoon"><img src="art/reload.jpg" alt="Persona 3 Reload 原声专辑"><span>Full Moon Full Life</span></button>
+          <button class="recommend" data-feature="color"><img src="art/reload.jpg" alt="Color Your Night"><span>Color Your Night</span></button>
+        </div>
+        <div class="rec-caption">キミの記憶 <small>猜你喜欢</small></div>
+        <div class="section-heading"><b>探索你的更多心动歌曲</b><button id="import-home" aria-label="导入音乐"><svg><use href="#i-plus"/></svg></button></div>
+      </div>
+      <div id="search-heading"><span>已为你搜索到相关歌曲</span></div>
+      <div id="song-list" class="song-list"></div>
+    </div>
+  </section>
+  <section id="player" class="scene" aria-label="正在播放">
+    <video id="water" poster="art/water-poster.jpg" src="art/water.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video>
+    <div class="player-top"><button id="close-player" aria-label="返回首页"><svg><use href="#i-back"/></svg></button><button id="player-more" aria-label="歌曲选项"><svg><use href="#i-more"/></svg></button></div>
+    <button id="record" aria-label="切换封面与歌词"><div class="disc"><div class="disc-print"><img src="art/disc-logo.webp" alt=""><small>ORIGINAL SOUNDTRACK</small></div><div class="disc-hole"></div></div><div class="record-sleeve"><img id="cover" src="art/reload.jpg" alt="当前歌曲封面"></div></button>
+    <div id="track-label"><strong id="track-title">Color Your Night</strong><small id="track-artist">Lotus Juice / 高橋あず美 / ATLUS Sound Team</small></div>
+    <div id="lyrics" aria-label="歌词"><p id="lyric-line">Color Your Night</p><small id="preview-label"></small></div>
+    <div class="player-actions"><button id="favorite-current" aria-label="收藏歌曲"><svg><use href="#i-heart"/></svg></button><button id="lyrics-toggle" aria-label="查看与导入歌词"><svg><use href="#i-lyrics"/></svg></button></div>
+    <div class="timeline"><input type="range" id="seek" min="0" max="100" value="0" step="1" aria-label="播放进度"><div><time id="elapsed">00:00</time><time id="duration">00:00</time></div></div>
+    <div class="transport"><button id="mode" aria-label="列表循环"><svg><use href="#i-loop"/></svg><small></small></button><button id="previous" aria-label="上一首"><svg><use href="#i-prev"/></svg></button><button id="play" class="play" aria-label="播放"><svg><use href="#i-play"/></svg></button><button id="next" aria-label="下一首"><svg><use href="#i-next"/></svg></button><button class="show-queue" aria-label="播放队列"><svg><use href="#i-list"/></svg></button></div>
+  </section>
+  <section id="profile" class="scene" aria-label="我的">
+    <div class="profile-top"><button id="edit-profile" aria-label="修改昵称"><img src="art/avatar-hd.webp" alt="结城理头像"><strong id="nickname">Yuki Makoto</strong></button><em>Welcome to BLUEM!!!</em></div>
+    <div class="menu-wedge"></div><div class="menu-cap menu-cap-top"></div><div class="menu-cap menu-cap-bottom"></div><div class="menu-word">MENU</div>
+    <div class="menu-albums"><img src="art/memories-hd.webp" alt=""><img src="art/reload.jpg" alt=""><img src="art/p5.jpg" alt=""></div>
+    <img class="menu-character" src="art/menu-character-hd.svg" alt="结城理菜单剪影">
+    <nav class="profile-menu"><button data-library="history"><span>历史记录</span></button><button data-library="favorites"><span>我的收藏</span></button><button id="my-playlists"><span>我的歌单</span></button><button data-library="local"><span>本地音乐</span></button><button id="settings"><span>更多设置</span></button></nav>
+    <button id="profile-back" aria-label="返回首页"><svg><use href="#i-back"/></svg></button>
+  </section>
+  <section id="library" class="scene" aria-label="音乐库"><div class="library-header"><button id="library-back" aria-label="返回"><svg><use href="#i-back"/></svg></button><h1 id="library-title">我的收藏</h1><button id="library-add" aria-label="添加"><svg><use href="#i-plus"/></svg></button></div><div id="library-content"></div></section>
+  <div id="mini-player" hidden><button id="mini-open"><img id="mini-cover" src="art/reload.jpg" alt=""><span><strong id="mini-title">选择一首音乐</strong><small id="mini-artist">BLUEM AUDIO PLAYER</small></span></button><button id="mini-play" aria-label="播放"><svg><use href="#i-play"/></svg></button><button class="show-queue" aria-label="播放队列"><svg><use href="#i-list"/></svg></button></div>
+  <nav id="bottom-nav" hidden><button id="nav-home"><svg><use href="#i-note"/></svg><span>首页</span></button><button id="nav-player" aria-label="打开播放器"><i class="sees"></i></button><button id="nav-profile"><svg><use href="#i-book"/></svg><span>我的</span></button></nav>
+  <div id="sheet-backdrop" hidden><section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><header><h2 id="sheet-title"></h2><button id="close-sheet" aria-label="关闭">×</button></header><div id="sheet-content"></div></section></div>
+  <div id="toast" role="status"></div>
+</main>
+<script src="motion.js"></script>
+<script src="app.js"></script>
+<script src="desktop.js"></script>
+<script src="rhine-fx.js"></script>
+<script src="rhine-layout.js"></script>
+<script src="rhine-idle.js"></script>
+<script src="apple-music.config.js"></script>
+<script src="musickit-bridge.js"></script>
+<script src="platforms-ui.js"></script>
+<script src="album.js"></script>
+<script src="library-import.js"></script>
+<script src="window-frame.js"></script>
+</body>
+</html>

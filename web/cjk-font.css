@@ -1,0 +1,16 @@
+/* 中文统一字体：青鸟华光简美黑（QingNiaoHuaGuangJianMeiHei）。
+   做法：给现有的英文/数字字体族各补一张只覆盖中日韩字符的 @font-face，
+   所以中文自动换成新字体，英文、数字、符号仍由原来的 P3R / Urbanist / Arial 渲染。
+   unicode-range 里不包含假名，キミの記憶 这类日文仍用原字体。 */
+@font-face{font-family:'BLUEM CJK';src:url('fonts/qingniao-meihei.ttf') format('truetype');font-display:swap;
+  unicode-range:U+2E80-2EFF,U+3000-303F,U+3200-4DBF,U+4E00-9FFF,U+F900-FAFF,U+FE30-FE4F,U+FF00-FFEF}
+@font-face{font-family:'P3R Skip';src:url('fonts/qingniao-meihei.ttf') format('truetype');font-display:swap;font-weight:100 900;
+  unicode-range:U+2E80-2EFF,U+3000-303F,U+3200-4DBF,U+4E00-9FFF,U+F900-FAFF,U+FE30-FE4F,U+FF00-FFEF}
+@font-face{font-family:'P3R Rodin';src:url('fonts/qingniao-meihei.ttf') format('truetype');font-display:swap;font-weight:100 900;
+  unicode-range:U+2E80-2EFF,U+3000-303F,U+3200-4DBF,U+4E00-9FFF,U+F900-FAFF,U+FE30-FE4F,U+FF00-FFEF}
+@font-face{font-family:'P3R NewRodin';src:url('fonts/qingniao-meihei.ttf') format('truetype');font-display:swap;font-weight:100 900;
+  unicode-range:U+2E80-2EFF,U+3000-303F,U+3200-4DBF,U+4E00-9FFF,U+F900-FAFF,U+FE30-FE4F,U+FF00-FFEF}
+@font-face{font-family:Urbanist;src:url('fonts/qingniao-meihei.ttf') format('truetype');font-display:swap;
+  unicode-range:U+2E80-2EFF,U+3000-303F,U+3200-4DBF,U+4E00-9FFF,U+F900-FAFF,U+FE30-FE4F,U+FF00-FFEF}
+
+/* 兜底：以系统字体开头的字体栈（没有可挂载的英文族）在各自规则里显式插入 'BLUEM CJK' */

@@ -1,0 +1,9 @@
+{
+  "name": "bluem",
+  "productName": "BLUEM",
+  "version": "1.0.0",
+  "main": "main.js",
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}
