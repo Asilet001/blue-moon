@@ -116,4 +116,94 @@
       return importOne(v.p, v.id, b);
     }
   }, true);
+
+  /* ---------- 实时同步：点进「我的收藏」/「我的歌单」时自动拉取账号数据 ---------- */
+  prefs.favSync ??= {}; prefs.plRemoved ??= [];
+  const SYNC_GAP = 30000;
+  let favBusy = false, plBusy = false, favAt = 0, plAt = 0;
+  const loading = new Set();
+  window.BluemSyncState = { fav: false, pl: false };
+
+  async function loggedPlats() {
+    if (!D) return [];
+    try { const ps = await D.platforms(); return ps.filter(x => x.logged && NAMES[x.id]).map(x => x.id); }
+    catch { return []; }
+  }
+  const platNames = (arr) => arr.map(x => NAMES[x] || x).join('、');
+
+  // 收藏：按平台镜像同步。prefs.favSync 记录每个平台上次同步进来的曲目，平台上取消喜欢的会一起移除；
+  // 手动收藏的（不属于任何平台）永远保留。
+  window.BluemSyncFavorites = async function (cb) {
+    if (!D || favBusy || Date.now() - favAt < SYNC_GAP) return;
+    favBusy = true; favAt = Date.now(); window.BluemSyncState.fav = true;
+    const ps = await loggedPlats();
+    let added = 0, removed = 0, errs = [];
+    try {
+      for (const p of ps) {
+        let r;
+        try { r = must(await D.libLiked(p)); } catch (e) { errs.push(p); continue; }
+        keep(r.tracks);
+        const ids = r.tracks.map(t => t.id);
+        const old = (prefs.favSync[p] || []).slice();
+        const fresh = new Set(ids);
+        const others = new Set(ps.filter(x => x !== p).flatMap(x => prefs.favSync[x] || []));
+        for (const id of ids) if (!prefs.favorites.includes(id)) { prefs.favorites.push(id); added++; }
+        for (const id of old) if (!fresh.has(id) && !others.has(id)) {
+          const i = prefs.favorites.indexOf(id);
+          if (i >= 0) { prefs.favorites.splice(i, 1); removed++; }
+        }
+        prefs.favSync[p] = ids;
+      }
+      save();
+    } finally {
+      favBusy = false; window.BluemSyncState.fav = false;
+      refresh();
+      if (ps.length && errs.length === ps.length) notify('同步账号收藏失败：' + platNames(errs));
+      else if (ps.length) notify(added || removed ? `已同步账号收藏：新增 ${added} 首${removed ? `，移除 ${removed} 首` : ''}` : `收藏已是最新（共 ${prefs.favorites.length} 首）`);
+      if (typeof cb === 'function') cb(added || removed);
+    }
+  };
+
+  // 歌单：进「我的歌单」时只拉账号歌单列表（名称+数量），点开卡片才真正加载曲目，避免一次拉几百首卡住
+  window.BluemSyncPlaylists = async function (cb) {
+    if (!D || plBusy || Date.now() - plAt < SYNC_GAP) return;
+    plBusy = true; plAt = Date.now(); window.BluemSyncState.pl = true;
+    const ps = await loggedPlats();
+    let created = 0, errs = [];
+    try {
+      for (const p of ps) {
+        let r;
+        try { r = must(await D.libPlaylists(p)); } catch (e) { errs.push(p); continue; }
+        for (const l of r.playlists) {
+          const key = p + ':' + l.id;
+          if (prefs.plRemoved.includes(key)) continue;
+          let pl = prefs.playlists.find(x => x.importKey === key);
+          if (pl) { if (pl.name !== l.name && !pl.renamed) pl.name = l.name; pl.remote = { p, id: l.id, count: l.count }; }
+          else { prefs.playlists.push({ id: crypto.randomUUID(), name: l.name, tracks: [], importKey: key, remote: { p, id: l.id, count: l.count } }); created++; }
+        }
+      }
+      save();
+    } finally {
+      plBusy = false; window.BluemSyncState.pl = false;
+      refresh();
+      if (ps.length && errs.length === ps.length) notify('同步账号歌单失败：' + platNames(errs));
+      else if (created) notify(`从账号拉取了 ${created} 个歌单，点开即可加载曲目`);
+      if (typeof cb === 'function') cb(created);
+    }
+  };
+
+  // 加载（或更新）一个账号歌单的曲目
+  window.BluemLoadPlaylist = async function (pl) {
+    if (!D || !pl || !pl.remote) return true;
+    if (loading.has(pl.id)) return false;
+    loading.add(pl.id);
+    notify(pl.tracks.length ? '正在更新「' + pl.name + '」…' : '正在加载「' + pl.name + '」的曲目…');
+    try {
+      const r = must(await D.libPlaylist(pl.remote.p, pl.remote.id));
+      pl.remote = { p: pl.remote.p, id: pl.remote.id, count: r.tracks.length };
+      addPlaylist(pl.remote.p, pl.remote.id, r);
+      return true;
+    } catch (e) { notify('加载歌单失败：' + ((e && e.message) || e)); return false; }
+    finally { loading.delete(pl.id); }
+  };
 })();

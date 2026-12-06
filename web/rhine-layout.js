@@ -254,6 +254,7 @@
     const pager = ptab === 'favorites' && all.length ? `<div class="list-tools pager"><button data-ppage="${pprofPage - 1}"${pprofPage <= 1 ? ' disabled' : ''}><span>‹ 上一页</span></button><span>第 ${pprofPage} / ${tp} 页 · 共 ${all.length} 首</span><button data-ppage="${pprofPage + 1}"${pprofPage >= tp ? ' disabled' : ''}><span>下一页 ›</span></button></div>` : '';
     $('rh-profile-list').innerHTML = list.length ? rows(list, true, 'profile') + pager
       : empty(ptab === 'history' ? '还没有播放记录' : '还没有收藏', ptab === 'history' ? '播放过的音乐会出现在这里。' : '点击歌曲旁的爱心，收藏喜欢的音乐。');
+    if (ptab === 'favorites' && window.BluemSyncState && window.BluemSyncState.fav) $('rh-profile-list').innerHTML += '<div class="list-tools sync-status">正在同步账号收藏…</div>';
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('#rh-profile-list .pager button');
@@ -396,6 +397,8 @@
     if (b.dataset.ptab) {
       ptab = b.dataset.ptab; pprofPage = 1;
       b.parentNode.querySelectorAll('[data-ptab]').forEach(x => x.classList.toggle('on', x === b));
+      // 切到「我的收藏」tab 时同步账号收藏（先启动，渲染时才能显示同步状态）
+      if (ptab === 'favorites' && window.BluemSyncFavorites) window.BluemSyncFavorites(() => { if (ptab === 'favorites') renderProfile(); });
       renderProfile(); return;
     }
     const nav = b.dataset.rhNav;

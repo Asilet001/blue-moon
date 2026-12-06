@@ -278,7 +278,11 @@ function trackOptions(id) {
     ${libraryPlaylist?`<button class="sheet-option danger" data-action="remove-from-playlist" data-id="${esc(id)}">从当前歌单移除</button>`:''}
     <p class="sheet-copy">${esc(t.album)}${t.preview?' · Apple Music 官方试听，非完整音源':''}</p>`);
 }
-function openLibrary(kind,playlist=null) {libraryKind=kind;if(kind==='favorites')favPage=1;libraryPlaylist=playlist;renderLibrary();transition('library');}
+function openLibrary(kind,playlist=null) {libraryKind=kind;if(kind==='favorites')favPage=1;libraryPlaylist=playlist;
+  // 先启动同步再渲染，页面才能显示「正在同步」状态行
+  if(kind==='favorites'&&window.BluemSyncFavorites)BluemSyncFavorites();
+  if(kind==='playlists'&&window.BluemSyncPlaylists)BluemSyncPlaylists();
+  renderLibrary();transition('library');}
 let favPage=1;
 function libraryTracks() {
   if(libraryKind==='history')return recentTracks();
@@ -290,7 +294,7 @@ function renderLibrary() {
   const names={history:'历史记录',favorites:'我的收藏',local:'本地音乐',playlists:'我的歌单',playlist:libraryPlaylist?.name};
   $('library-title').textContent=names[libraryKind];
   if(libraryKind==='playlists') {
-    $('library-content').innerHTML=prefs.playlists.length?prefs.playlists.map(p=>`<button class="playlist-card" data-action="open-playlist" data-id="${p.id}"><img src="${esc(findTrack(p.tracks[0])?.cover||'art/reload.jpg')}" alt=""><span><strong>${esc(p.name)}</strong><small>${p.tracks.length} 首歌曲</small></span>${icon('play')}</button>`).join(''):empty('为喜欢的音乐建一个歌单','把不同心情，放进不同歌单。','新建歌单','new-playlist');
+    $('library-content').innerHTML=prefs.playlists.length?prefs.playlists.map(p=>`<button class="playlist-card" data-action="open-playlist" data-id="${p.id}"><img src="${esc(findTrack(p.tracks[0])?.cover||'art/reload.jpg')}" alt=""><span><strong>${esc(p.name)}</strong><small>${p.tracks.length?p.tracks.length+' 首歌曲':p.remote?`${p.remote.count||0} 首歌曲 · 点击加载曲目`:'空歌单'}</small></span>${icon('play')}</button>`).join('')+(window.BluemSyncState&&window.BluemSyncState.pl?'<div class="list-tools sync-status">正在同步账号歌单…</div>':''):empty('为喜欢的音乐建一个歌单','把不同心情，放进不同歌单。','新建歌单','new-playlist');
     return;
   }
   const tracks=libraryTracks();
@@ -304,13 +308,14 @@ function renderLibrary() {
     const tp=Math.max(1,Math.ceil(tracks.length/PAGE));
     $('library-content').innerHTML+=`<div class="list-tools pager"><button data-action="fav-page" data-page="${favPage-1}"${favPage<=1?' disabled':''}><span>‹ 上一页</span></button><span>第 ${favPage} / ${tp} 页 · 共 ${tracks.length} 首</span><button data-action="fav-page" data-page="${favPage+1}"${favPage>=tp?' disabled':''}><span>下一页 ›</span></button></div>`;
   }
+  if(libraryKind==='favorites'&&window.BluemSyncState&&window.BluemSyncState.fav)$('library-content').innerHTML+='<div class="list-tools sync-status">正在同步账号收藏…</div>';
   if(libraryPlaylist&&!tracks.length)$('library-content').innerHTML+='<div class="list-tools"><button data-action="rename-playlist">重命名歌单</button><button data-action="delete-playlist">删除歌单</button></div>';
 }
 function playlistForm(existing=null,trackId=null) {
   sheet(existing?'重命名歌单':'新建歌单',`<form id="playlist-form" class="sheet-form"><input id="playlist-name" maxlength="40" placeholder="歌单名称" aria-label="歌单名称" value="${esc(existing?.name||'')}" required><button type="submit">保存</button></form>`);
   $('playlist-form').onsubmit=e=>{
     e.preventDefault();const name=$('playlist-name').value.trim();if(!name)return;
-    if(existing)existing.name=name;else prefs.playlists.push({id:crypto.randomUUID(),name,tracks:trackId?[trackId]:[]});
+    if(existing){existing.name=name;existing.renamed=true;}else prefs.playlists.push({id:crypto.randomUUID(),name,tracks:trackId?[trackId]:[]});
     save();closeSheet();if(scene==='library')renderLibrary();notify('歌单已保存');
   };
   $('playlist-name').focus();
@@ -349,13 +354,16 @@ document.addEventListener('click',e=>{
     case 'remove-track':closeSheet();if(native)native.removeTrack(id);prefs.favorites=prefs.favorites.filter(x=>x!==id);prefs.playlists.forEach(p=>p.tracks=p.tracks.filter(x=>x!==id));save();break;
     case 'new-playlist':playlistForm();break;
     case 'new-with-track':playlistForm(null,id);break;
-    case 'open-playlist':openLibrary('playlist',prefs.playlists.find(p=>p.id===id));break;
+    case 'open-playlist':{const pl=prefs.playlists.find(p=>p.id===id);
+      // 账号导入的歌单：还没加载曲目，或账号上多了新歌时，点开先拉曲目再进入
+      if(pl&&pl.remote&&(!pl.tracks.length||(pl.remote.count||0)>pl.tracks.length)){window.BluemLoadPlaylist(pl).then(ok=>{if(ok)openLibrary('playlist',pl);});break;}
+      openLibrary('playlist',pl);break;}
     case 'add-playlist':choosePlaylist(id);break;
     case 'add-to-playlist':{const p=prefs.playlists.find(p=>p.id===b.dataset.playlist);if(!p.tracks.includes(id))p.tracks.push(id);save();closeSheet();notify('已添加到 '+p.name);if(scene==='library')renderLibrary();break;}
     case 'rename-playlist':playlistForm(libraryPlaylist);break;
     case 'edit-playlist':editPlaylist();break;
     case 'remove-from-playlist':libraryPlaylist.tracks=libraryPlaylist.tracks.filter(x=>x!==id);save();closeSheet();renderLibrary();break;
-    case 'delete-playlist':prefs.playlists=prefs.playlists.filter(p=>p.id!==libraryPlaylist.id);save();libraryKind='playlists';libraryPlaylist=null;renderLibrary();notify('歌单已删除，音乐仍在音乐库中');break;
+    case 'delete-playlist':{if(libraryPlaylist.importKey){(prefs.plRemoved??=[]).push(libraryPlaylist.importKey);}prefs.playlists=prefs.playlists.filter(p=>p.id!==libraryPlaylist.id);save();libraryKind='playlists';libraryPlaylist=null;renderLibrary();notify('歌单已删除，音乐仍在音乐库中');break;}
     case 'play-library':{const tracks=libraryTracks();playTrack(tracks[0],tracks);break;}
     case 'fav-page':favPage=+b.dataset.page||1;if(scene==='library')renderLibrary();break;
     case 'queue-page':showQueue(+b.dataset.page);break;

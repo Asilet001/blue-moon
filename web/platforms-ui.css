@@ -159,3 +159,13 @@ body.rh-wide #rh-lyric-slot #lyrics p[data-lyric]:hover{opacity:1;color:var(--bl
 #lyrics p.active .lyric-tr{opacity:1}
 body.rh-wide #rh-lyric-slot #lyrics p .lyric-tr{font-size:.56em;color:#101387}
 body.rh-wide #rh-lyric-slot #lyrics p.active .lyric-tr{color:var(--red)}
+
+/* 同步状态提示行（收藏 / 歌单实时同步时显示） */
+.list-tools.sync-status{display:block;padding:6px 2px;font-size:13px;letter-spacing:.04em;opacity:.65}
+body.rh-wide #rh-profile-list .list-tools.sync-status{padding:8px 2px}
+
+/* 「我的歌单」卡片：卡片自带深蓝底板，但没设文字色。
+   宽屏下 #library-content 的深蓝文字色(#101387)会继承进来，深蓝字叠深蓝底完全看不见。
+   显式给白色，图标(currentColor)也跟着变白。 */
+.playlist-card{color:#fff}
+.playlist-card:hover strong{color:#fff}
