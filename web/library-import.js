@@ -147,7 +147,10 @@
         const old = (prefs.favSync[p] || []).slice();
         const fresh = new Set(ids);
         const others = new Set(ps.filter(x => x !== p).flatMap(x => prefs.favSync[x] || []));
-        for (const id of ids) if (!prefs.favorites.includes(id)) { prefs.favorites.push(id); added++; }
+        // 新收藏的歌插到最前面（与平台一致：最新在前），否则会落到最后一页，第 1 页看起来像没更新
+        const newIds = ids.filter(id => !prefs.favorites.includes(id));
+        if (newIds.length) prefs.favorites.unshift(...newIds);
+        added = newIds.length;
         for (const id of old) if (!fresh.has(id) && !others.has(id)) {
           const i = prefs.favorites.indexOf(id);
           if (i >= 0) { prefs.favorites.splice(i, 1); removed++; }
